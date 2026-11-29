@@ -70,6 +70,10 @@ img.preview {
   border-radius: 8px;
 }
 
+img.preview.show {
+  display: block;
+}
+
 /* BUTTON */
 button {
   width: 100%;
@@ -94,6 +98,10 @@ button:active {
   border-radius: 8px;
   font-size: 15px;
 }
+
+.msg.show {
+  display: block;
+  }
 
 .success {
   background: #d8ffd8;
