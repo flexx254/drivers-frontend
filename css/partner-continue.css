@@ -1,4 +1,7 @@
-
+/* Prevent fields from overflowing their container */
+* {
+  box-sizing: border-box;
+}
 :root {
   --main-green: #1b8f2a;
   --white: #ffffff;
