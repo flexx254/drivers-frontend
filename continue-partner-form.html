@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Continue Partner Registration</title>
 
+<!-- Content Security Policy -->
+<meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self';
+    style-src 'self' https://cdnjs.cloudflare.com;
+    img-src 'self' data: blob:;
+    font-src 'self' https://cdnjs.cloudflare.com;
+    connect-src 'self' https://drivers-backend-4spp.onrender.com;
+    object-src 'none';
+    base-uri 'self';
+    form-action 'self';
+    upgrade-insecure-requests;
+">
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="css/partner-continue.css">
 
@@ -13,54 +27,68 @@
 <body>
 
 <header>
-  <img src="assets/logo/d4d-logo.png" alt="D4D Logo">
+    <img src="assets/logo/d4d-logo.png" alt="D4D Logo">
 </header>
 
 <div class="container">
-<h2>Vehicle & Documents</h2>
 
-<form id="partnerContinueForm" enctype="multipart/form-data">
+    <h2>Vehicle & Documents</h2>
 
-<label>Car Number Plate</label>
-<input type="text" id="number_plate" placeholder="e.g. KDK 123A">
+    <form id="partnerContinueForm" enctype="multipart/form-data">
 
-<label>Car Make</label>
-<input type="text" id="car_make" placeholder="e.g. Toyota">
+        <label>Car Number Plate</label>
+        <input type="text" id="number_plate" placeholder="e.g. KDK 123A">
 
-<label>Car Model</label>
-<input type="text" id="car_model" placeholder="e.g. Vitz">
+        <label>Car Make</label>
+        <input type="text" id="car_make" placeholder="e.g. Toyota">
 
-<label>Upload Car Image</label>
-<img id="car_preview" class="preview">
-<input type="file" id="car_image" accept="image/*">
+        <label>Car Model</label>
+        <input type="text" id="car_model" placeholder="e.g. Vitz">
 
-<label>Upload Logbook</label>
-<img id="logbook_preview" class="preview">
-<input type="file" id="logbook" accept="image/*,application/pdf">
+        <label>Upload Car Image</label>
+        <img id="car_preview" class="preview" alt="Car image preview">
+        <input type="file" id="car_image" accept="image/*">
 
-<label>Upload Inspection Report</label>
-<img id="inspection_preview" class="preview">
-<input type="file" id="inspection_report" accept="image/*,application/pdf">
+        <label>Upload Logbook</label>
+        <img id="logbook_preview" class="preview" alt="Logbook preview">
+        <input type="file" id="logbook" accept="image/*,application/pdf">
 
-<label>Upload Uber Report <small>(Optional)</small></label>
-<img id="uber_preview" class="preview">
-<input type="file" id="uber_report" accept="image/*,application/pdf">
+        <label>Upload Inspection Report</label>
+        <img id="inspection_preview" class="preview" alt="Inspection report preview">
+        <input type="file" id="inspection_report" accept="image/*,application/pdf">
 
-<button type="button" onclick="submitPartnerDetails()">Submit Details</button>
+        <label>Upload Uber Report <small>(Optional)</small></label>
+        <img id="uber_preview" class="preview" alt="Uber report preview">
+        <input type="file" id="uber_report" accept="image/*,application/pdf">
 
-<div id="msgBox" class="msg"></div>
+        <button type="button" id="submitPartnerBtn">
+            Submit Details
+        </button>
 
-</form>
+        <div id="msgBox" class="msg"></div>
+
+    </form>
+
 </div>
 
 <footer>
-&copy; 2025 D4D – Drivers for Drivers
+    &copy; 2025 D4D – Drivers for Drivers
 </footer>
 
+<div class="desktop-overlay" aria-hidden="true">
+    <div class="overlay-content">
+        <i class="fas fa-mobile-alt"></i>
+
+        <h2>Mobile Access Only</h2>
+
+        <p>
+            This page is currently optimized for mobile devices only.
+            Please open it on a smartphone for the best experience.
+        </p>
+    </div>
+</div>
 
 <script src="js/partner-continue.js" defer></script>
 
-    
-
 </body>
-    </html>
+</html>
