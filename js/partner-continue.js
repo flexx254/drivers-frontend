@@ -1,4 +1,3 @@
-
 /* ============================= */
 /* 🔐 JWT PROTECTION */
 /* ============================= */
@@ -20,7 +19,7 @@ const msgBox = document.getElementById("msgBox");
 function showMessage(text, type) {
   msgBox.textContent = text;
   msgBox.className = "msg " + type;
-  msgBox.style.display = "block";
+  msgBox.classList.add("show");
 }
 
 /* ============================= */
@@ -29,11 +28,17 @@ function showMessage(text, type) {
 
 function setupPreview(inputId, previewId) {
   document.getElementById(inputId).addEventListener("change", function () {
+
+    const img = document.getElementById(previewId);
+
     if (this.files[0] && this.files[0].type.startsWith("image/")) {
-      const img = document.getElementById(previewId);
       img.src = URL.createObjectURL(this.files[0]);
-      img.style.display = "block";
+      img.classList.add("show");
+    } else {
+      img.removeAttribute("src");
+      img.classList.remove("show");
     }
+
   });
 }
 
@@ -63,15 +68,20 @@ async function submitPartnerDetails() {
   }
 
   const formData = new FormData();
+
   formData.append("number_plate", number_plate);
   formData.append("car_make", car_make);
   formData.append("car_model", car_model);
   formData.append("car_image", car_image);
   formData.append("logbook", logbook);
   formData.append("inspection_report", inspection);
-  if (uber) formData.append("uber_report", uber);
+
+  if (uber) {
+    formData.append("uber_report", uber);
+  }
 
   try {
+
     showMessage("Submitting details...", "success");
 
     const res = await fetch(
@@ -85,7 +95,7 @@ async function submitPartnerDetails() {
       }
     );
 
-    // 🔒 If token expired or invalid
+    // If token expired or invalid
     if (res.status === 401) {
       localStorage.removeItem(TOKEN_KEY);
       window.location.href = "partner-login.html";
@@ -101,14 +111,21 @@ async function submitPartnerDetails() {
 
     showMessage("Partner registration completed successfully.", "success");
 
-    // ✅ Redirect to dashboard after success
+    // Redirect to dashboard after success
     setTimeout(() => {
       window.location.href = "owner-dashboard.html";
     }, 1500);
 
   } catch (err) {
+
     showMessage("Network error. Please try again.", "error");
+
   }
 }
 
-    
+/* ============================= */
+/* SUBMIT BUTTON EVENT LISTENER */
+/* ============================= */
+
+document.getElementById("submitPartnerBtn")
+  .addEventListener("click", submitPartnerDetails);
