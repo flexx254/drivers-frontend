@@ -135,4 +135,12 @@ const navMenu = document.getElementById("navMenu");
 
 menuToggle.addEventListener("click", () => {
   navMenu.classList.toggle("show");
+
+  const icon = menuToggle.querySelector("i");
+
+  if (navMenu.classList.contains("show")) {
+    icon.classList.replace("fa-bars", "fa-times");
+  } else {
+    icon.classList.replace("fa-times", "fa-bars");
+  }
 });
