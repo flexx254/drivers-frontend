@@ -372,5 +372,13 @@ footer {
   border-radius:8px;
   font-weight:bold;
 }
-  
+
+
+.section-divider {
+    margin: 25px 0;
+}
+
+#availableCars {
+    margin-top: 20px;
+}
 
