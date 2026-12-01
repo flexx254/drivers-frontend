@@ -641,6 +641,9 @@ async function searchDriver() {
 
 }
 
+document.getElementById("searchButton")
+    ?.addEventListener("click", searchDriver);
+
 
 /* ================= MENU ================= */
 
