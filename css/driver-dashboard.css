@@ -1,1 +1,376 @@
 
+:root {
+  --main-green: #1b8f2a;
+  --white: #ffffff;
+}
+
+body { font-family: Arial, sans-serif; margin:0; padding:20px; background:#f5f5f5; }
+
+.container {
+  max-width:600px;
+  margin:auto;
+  background:white;
+  padding:22px;
+  border-radius:10px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.12);
+}
+
+h2 { color:#1b8f2a; text-align:center; margin-bottom:20px; }
+
+input {
+  width:100%;
+  padding:12px;
+  border:2px solid #1b8f2a;
+  border-radius:8px;
+  font-size:16px;
+  margin-bottom:20px;
+}
+
+button {
+  width:100%;
+  background:#1b8f2a;
+  color:white;
+  padding:14px;
+  border:none;
+  border-radius:8px;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* Buttons inside cards should NOT stretch full width */
+.connect-btn,
+.small-btn {
+  width: auto;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+
+button:active { background:#166d20; }
+
+.driver-card {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-top:20px;
+  padding:12px;
+  border:1px solid #1b8f2a;
+  border-radius:8px;
+}
+
+.driver-card img {
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  object-fit:cover;
+  border:2px solid #1b8f2a;
+}
+
+.msg { margin-top:10px; font-weight:bold; color:red; }
+
+/* STATUS BOX */
+.status-box{
+  text-align:center;
+  padding:12px;
+  border-radius:8px;
+  font-weight:bold;
+  margin-bottom:15px;
+}
+
+.status-complete{
+  background:#e6f7ea;
+  color:var(--main-green);
+  border:1px solid var(--main-green);
+}
+
+.status-incomplete{
+  background:#ffe6e6;
+  color:red;
+  border:1px solid red;
+}
+
+.status-incomplete a{
+  color:red;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+.partner-login-link {
+  display: block;
+  margin-top: 10px;
+  color: var(--main-green) !important;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.partner-login-link:hover {
+  text-decoration: underline;
+  }
+               
+/* HEADER */
+header {
+  background-color: var(--main-green);
+  color: var(--white);
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+
+header .logo img {
+  height: 32px;
+}
+
+header .menu-icon {
+  font-size: 24px;
+  cursor: pointer;
+  display: none;
+}
+
+nav {
+  display: flex;
+  gap: 20px;
+}
+
+nav a {
+  color: var(--white);
+  text-decoration: none;
+}
+
+nav.active {
+  display: block;
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  background-color: var(--main-green);
+  padding: 15px;
+  border-radius: 5px;
+  width: 150px;
+}
+
+nav.active a {
+  display: block;
+  margin: 10px 0;
+}
+
+@media screen and (max-width: 768px) {
+  nav { display:none; flex-direction:column; }
+  header .menu-icon { display:block; }
+}
+
+/* FOOTER */
+footer {
+  background-color: var(--main-green);
+  color: var(--white);
+  text-align: center;
+  padding: 15px;
+  margin-top: auto;
+}
+
+.car-card {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  margin-top:15px;
+  padding:12px;
+  border:1px solid #1b8f2a;
+  border-radius:8px;
+  background:#f9f9f9;
+}
+
+.car-card img {
+  width:60px;
+  height:60px;
+  border-radius:8px;
+  object-fit:cover;
+  border:2px solid #1b8f2a;
+}
+
+.connect-btn {
+  background: var(--main-green);
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14px;
+  width:auto;
+  white-space:nowrap;
+}
+
+.connect-btn:active { background:#166d20; }
+
+/* ================= PAGINATION UI ================= */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;              /* reduced spacing */
+  margin-top: 15px;
+}
+
+.page-btn {
+  background: white;
+  color: var(--main-green);
+  border: 1.5px solid var(--main-green); /* slightly thinner */
+  padding: 4px 6px;    /* smaller buttons */
+  border-radius: 16px;  /* slightly tighter */
+  cursor: pointer;
+  font-size: 12px;      /* smaller text */
+  transition: all 0.2s ease;
+}
+
+.page-btn:hover {
+  background: var(--main-green);
+  color: white;
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.page-info {
+  font-weight: 600;     /* less heavy than bold */
+  font-size: 12px;      /* smaller text */
+  color: var(--main-green);
+  }
+
+
+
+  /* ================= DRIVER CONTRACT REQUESTS ================= */
+
+.contract-card {
+  border: 1px solid var(--main-green);
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 12px;
+  background: #f0fff4;
+}
+
+  .contract-card img {
+  display:block;
+  }
+
+.contract-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contract-status {
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+/* STATUS COLORS */
+.status-pending {
+  color: orange;
+}
+
+.status-accepted {
+  color: green;
+}
+
+.status-rejected {
+  color: red;
+}
+
+/* SMALL BUTTON (for cancel etc) */
+.small-btn {
+  margin-top: 8px;
+  background: red;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  width: auto;
+}
+
+.small-btn:active {
+  background: #b30000;
+}
+
+
+
+/* ================= REMITTANCE ================= */
+
+.remittance-panel{
+  margin-top:15px;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  background:#fafafa;
+}
+
+.week-title{
+  font-weight:bold;
+  color:#1b8f2a;
+  margin-bottom:10px;
+}
+
+.remittance-legend{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+
+.legend-item{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:14px;
+}
+
+.legend-color{
+  width:15px;
+  height:15px;
+  border-radius:4px;
+}
+
+.day-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.day-btn{
+  border:none;
+  padding:12px;
+  border-radius:8px;
+  font-weight:bold;
+  color:white;
+  cursor:default;
+}
+
+.day-grey{
+  background:grey;
+}
+
+.day-green{
+  background:green;
+}
+
+.day-red{
+  background:red;
+}
+
+.day-orange{
+  background:orange;
+  color:white;
+}
+
+.balance-box{
+  margin-top:15px;
+  padding:10px;
+  background:#fff3cd;
+  border-radius:8px;
+  font-weight:bold;
+}
+  
+
