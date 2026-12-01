@@ -382,3 +382,82 @@ footer {
     margin-top: 20px;
 }
 
+
+/* ================= CONTRACT IMAGE ================= */
+
+.contract-car-image-wrap {
+margin-top: 10px;
+}
+
+.contract-car-image {
+width: 100px;
+height: 100px;
+object-fit: cover;
+border-radius: 10px;
+border: 2px solid #1b8f2a;
+}
+
+/* ================= CONTRACT INFORMATION ================= */
+
+.contract-info-row {
+margin-top: 10px;
+}
+
+.contract-owner-row {
+margin-top: 6px;
+}
+
+.contract-phone-row {
+margin-top: 6px;
+}
+
+/* ================= CONTRACT BUTTONS ================= */
+
+.see-contract-btn {
+margin-top: 12px;
+}
+
+.close-overlay-btn {
+margin-left: 10px;
+}
+
+/* ================= CONTRACT OVERLAY ================= */
+
+.contract-overlay {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.6);
+z-index: 999;
+justify-content: center;
+align-items: center;
+}
+
+.contract-overlay.is-open {
+display: flex;
+}
+
+/* ================= CONTRACT MODAL ================= */
+
+.contract-modal {
+background: white;
+width: 90%;
+max-width: 400px;
+padding: 20px;
+border-radius: 12px;
+}
+
+.contract-modal-title {
+color: #1b8f2a;
+text-align: center;
+margin-bottom: 20px;
+}
+
+/* ================= CAR CARD DETAILS ================= */
+
+.car-card-details {
+flex: 1;
+}
