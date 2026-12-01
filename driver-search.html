@@ -1,58 +1,73 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Driver Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' https://cdnjs.cloudflare.com;
+        font-src 'self' https://cdnjs.cloudflare.com;
+        img-src 'self' data: https:;
+        connect-src 'self' https://drivers-backend-4spp.onrender.com;
+        object-src 'none';
+        base-uri 'self';
+        form-action 'self';
+        upgrade-insecure-requests;
+    "><title>Driver Dashboard</title>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link rel="stylesheet" href="css/driver-dashboard.css">
-  
-</head>
-<body>
 
-<header>
-  <div class="logo">
-    <img src="assets/logo/d4d-logo.png" alt="D4D Logo">
-  </div>
-  <div class="menu-icon" id="menuToggle"><i class="fas fa-bars"></i></div>
-  <nav id="navMenu">
-    <a href="#">Home</a>
-    <a href="#">Login</a>
-    <a href="#">About</a>
-  </nav>
+</head><body><header>
+    <div class="logo">
+        <img src="assets/logo/d4d-logo.png" alt="D4D Logo">
+    </div>
+
+    <div class="menu-icon" id="menuToggle">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <nav id="navMenu">
+        <a href="#">Home</a>
+        <a href="#">Login</a>
+        <a href="#">About</a>
+    </nav>
 </header>
+
 <div class="container">
 
-  <!-- REGISTRATION STATUS -->
-  <div id="registrationStatus" class="status-box"></div>
+    <!-- REGISTRATION STATUS -->
+    <div id="registrationStatus" class="status-box"></div>
 
-  <h2>Driver Dashboard</h2>
+    <h2>Driver Dashboard</h2>
 
-  <!-- SEARCH (OPTIONAL TOOL) -->
-  <label>Search by Number Plate</label>
-  <input type="text" id="search_plate" placeholder="Enter number plate">
-  <button onclick="searchDriver()">Search</button>
+    <!-- SEARCH (OPTIONAL TOOL) -->
+    <label for="search_plate">Search by Number Plate</label>
+    <input type="text" id="search_plate" placeholder="Enter number plate">
+    <button type="button" id="searchButton">Search</button>
 
-  <div id="result"></div>
-  <div id="msg" class="msg"></div>
+    <div id="result"></div>
+    <div id="msg" class="msg"></div>
 
-  <!-- REQUEST STATUS -->
-  <hr style="margin:25px 0;">
-  <h2>My Request Status</h2>
-  <div id="requestStatus" class="status-box"></div>
+    <!-- REQUEST STATUS -->
+    <hr class="section-divider">
 
-  <!-- AVAILABLE CARS -->
-  <hr style="margin:25px 0;">
-  <h2>Available Cars</h2>
-  <div id="availableCars" style="margin-top:20px;"></div>
+    <h2>My Request Status</h2>
+    <div id="requestStatus" class="status-box"></div>
+
+    <!-- AVAILABLE CARS -->
+    <hr class="section-divider">
+
+    <h2>Available Cars</h2>
+    <div id="availableCars"></div>
 
 </div>
 
 <footer>
-  &copy; 2025 Driver App. All rights reserved.
+    &copy; 2025 Driver App. All rights reserved.
 </footer>
-  
-  <script src="js/driver-dashboard.js" defer></script>                          
+
+<script src="js/driver-dashboard.js" defer></script>
 
 </body>
-   </html>
+</html>
