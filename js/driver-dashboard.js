@@ -1,15 +1,24 @@
-/* ================= CONFIG ================= */
+/* =====================================================
+   CONFIG
+===================================================== */
 
 const BASE_URL = "https://drivers-backend-4spp.onrender.com";
-const token = localStorage.getItem("token");
+const TOKEN_KEY = "token";
+const token = localStorage.getItem(TOKEN_KEY);
 
-/* ================= AUTH CHECK ================= */
+
+/* =====================================================
+   AUTH CHECK
+===================================================== */
 
 if (!token) {
-window.location.href = "login.html";
+    window.location.href = "login.html";
 }
 
-/* ================= GLOBALS ================= */
+
+/* =====================================================
+   GLOBAL ELEMENTS
+===================================================== */
 
 const statusBox = document.getElementById("registrationStatus");
 const carsContainer = document.getElementById("availableCars");
@@ -20,825 +29,1156 @@ const perPage = 4;
 let totalPages = 1;
 let requestState = null;
 
-/* ================= REGISTRATION CHECK ================= */
-
-async function checkRegistration() {
-
-try {
-
-const res = await fetch(`${BASE_URL}/check-driver-status`, {
-  headers: {
-    "Authorization": "Bearer " + token
-  }
-});
-
-if (res.status === 401) {
-
-  localStorage.removeItem("token");
-  window.location.href = "login.html";
-
-  return false;
-}
-
-const data = await res.json();
-
-if (data.fully_registered) {
-
-  statusBox.className = "status-box status-complete";
-  statusBox.innerHTML = "✔ Fully Registered";
-
-  return true;
-
-} else {
-
-  statusBox.className = "status-box status-incomplete";
-
-  statusBox.innerHTML = `
-    ⚠ Not Fully Registered<br>
-
-    <a href="continue-form.html">
-      Complete registration
-    </a>
-
-    <a href="partner-login.html"
-       class="partner-login-link">
-      Login as Partner
-    </a>
-  `;
-
-  return false;
-}
-
-} catch {
-
-statusBox.className = "status-box status-incomplete";
-
-statusBox.innerHTML = `
-  ⚠ Unable to verify registration<br>
-
-  <a href="continue-form.html">
-    Click to complete registration
-  </a>
-`;
-
-return false;
-
-}
-}
-
-/* ================= REQUEST STATUS ================= */
-
-async function checkRequestStatus() {
-
-requestBox.innerHTML = "<div class="status-box"> Loading request status... </div>";
-
-try {
-
-const res = await fetch(
-  `${BASE_URL}/my-request-status`,
-  {
-    headers: {
-      "Authorization": "Bearer " + token
-    }
-  }
-);
-
-console.log("STATUS RESPONSE:", res);
-
-/* ================= AUTH ================= */
-
-if (res.status === 401) {
-
-  localStorage.removeItem("token");
-  window.location.href = "login.html";
-
-  return;
-}
-
-/* ================= SERVER ERROR ================= */
-
-if (!res.ok) {
-  throw new Error(
-    "Server returned " + res.status
-  );
-}
-
-/* ================= READ RESPONSE ================= */
-
-const data = await res.json();
-
-console.log("STATUS DATA:", data);
-
-/* ================= NO REQUEST ================= */
-
-if (!data.success) {
-
-  requestState = null;
-
-  requestBox.innerHTML = `
-    <div class="status-box status-incomplete">
-      No active request found
-    </div>
-  `;
-
-  return;
-}
-
-/* ================= CONNECTION CHECK ================= */
-
-if (!data.connection) {
-  throw new Error("Connection object missing");
-}
-
-const connection = data.connection;
-
-requestState = connection.status;
-
-/* ================= STATUS ================= */
-
-let statusText = "⏳ Pending";
-let statusClass = "status-pending";
-
-if (connection.status === "approved") {
-  statusText = "✔ Approved";
-  statusClass = "status-accepted";
-}
-
-if (connection.status === "rejected") {
-  statusText = "❌ Rejected";
-  statusClass = "status-rejected";
-}
-
 
 /* =====================================================
-   DISPLAY REQUEST / CONTRACT
+   HELPER FUNCTIONS
 ===================================================== */
 
-requestBox.innerHTML = `
+// Create an HTML element safely.
+function createElement(tag, className = "", text = "") {
 
-  <div class="contract-card">
+    const element = document.createElement(tag);
 
-    <div class="contract-header">
-
-      <strong class="${statusClass}">
-        ${statusText}
-      </strong>
-
-    </div>
-
-    <!-- CAR IMAGE -->
-
-    <div class="contract-car-image-wrap">
-
-      <img
-        class="contract-car-image"
-        src="${
-          connection.car_image_url ||
-          'https://via.placeholder.com/100'
-        }"
-      >
-
-    </div>
-
-    <!-- CAR -->
-
-    <div class="contract-info-row">
-
-      <strong>Car:</strong>
-
-      ${
-        connection.car_make || ''
-      }
-
-      ${
-        connection.car_model || ''
-      }
-
-    </div>
-
-    <!-- OWNER -->
-
-    <div class="contract-info-row contract-owner-row">
-
-      <strong>Owner:</strong>
-
-      ${
-        connection.owner_full_name ||
-        'N/A'
-      }
-
-    </div>
-
-    <!-- PHONE -->
-
-    <div class="contract-info-row contract-phone-row">
-
-      <strong>Phone:</strong>
-
-      ${
-        connection.owner_phone_number ||
-        'N/A'
-      }
-
-    </div>
-
-    <!-- SEE CONTRACT -->
-
-    ${
-      connection.contract_status === "active"
-      ? `
-        <button
-          class="connect-btn see-contract-btn"
-          id="seeContractBtn"
-        >
-          See Contract
-        </button>
-      `
-      : ""
+    if (className) {
+        element.className = className;
     }
 
-  </div>
+    if (text !== "") {
+        element.textContent = String(text);
+    }
 
-
-  <!-- ================= CONTRACT OVERLAY ================= -->
-
-  <div
-    id="contractOverlay"
-    class="contract-overlay"
-  >
-
-    <div class="contract-modal">
-
-      <h3 class="contract-modal-title">
-        Contract Details
-      </h3>
-
-      <!-- DAILY AMOUNT -->
-
-      <p>
-
-        <strong>
-          Daily Amount:
-        </strong>
-
-        KES ${
-          connection.contract_amount || 0
-        }
-
-      </p>
-
-      <!-- WORK DAYS -->
-
-      <p>
-
-        <strong>
-          Work Days:
-        </strong>
-
-        ${
-          connection.work_days || 0
-        }
-        days/week
-
-      </p>
-
-      <!-- STATUS -->
-
-      <p>
-
-        <strong>
-          Status:
-        </strong>
-
-        ${
-          connection.contract_status ||
-          "inactive"
-        }
-
-      </p>
-
-      <!-- CANCEL -->
-
-      <button
-        class="small-btn"
-        id="cancelContractBtn"
-      >
-        Cancel Contract
-      </button>
-
-      <!-- CLOSE -->
-
-      <button
-        class="connect-btn close-overlay-btn"
-        id="closeOverlayBtn"
-      >
-        Close
-      </button>
-
-    </div>
-
-  </div>
-
-`;
-
-
-/* =====================================================
-   OVERLAY EVENTS
-===================================================== */
-
-const overlay = document.getElementById("contractOverlay");
-
-const seeBtn = document.getElementById("seeContractBtn");
-
-
-/* ================= SEE CONTRACT ================= */
-
-if (seeBtn) {
-
-  seeBtn.addEventListener("click", () => {
-    overlay.classList.add("is-open");
-  });
-
+    return element;
 }
 
 
-/* ================= CLOSE CONTRACT ================= */
+// Safely validate image URLs.
+function safeImageURL(url, fallback) {
 
-const closeBtn = document.getElementById("closeOverlayBtn");
-
-if (closeBtn) {
-
-  closeBtn.addEventListener("click", () => {
-    overlay.classList.remove("is-open");
-  });
-
-}
-
-
-/* ================= CANCEL CONTRACT ================= */
-
-const cancelBtn = document.getElementById("cancelContractBtn");
-
-if (cancelBtn) {
-
-  cancelBtn.addEventListener("click", async () => {
-
-    const confirmed = confirm(
-      "Are you sure you want to cancel this contract?"
-    );
-
-    if (!confirmed) return;
+    if (typeof url !== "string" || !url.trim()) {
+        return fallback;
+    }
 
     try {
 
-      const res = await fetch(
-        `${BASE_URL}/cancel-contract`,
-        {
-          method: "POST",
+        const parsedURL = new URL(url, window.location.origin);
 
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-          },
-
-          body: JSON.stringify({
-            connection_id: connection.id
-          })
+        if (parsedURL.protocol === "https:") {
+            return parsedURL.href;
         }
-      );
-
-      const result = await res.json();
-
-      if (res.ok) {
-
-        alert("Contract cancelled");
-
-        overlay.classList.remove("is-open");
-
-        checkRequestStatus();
-
-      } else {
-
-        alert(result.error || "Failed");
-
-      }
 
     } catch {
+        // Invalid URL.
+    }
 
-      alert("Network error");
+    return fallback;
+}
+
+
+// Read JSON responses safely.
+async function readJSON(response) {
+
+    try {
+        return await response.json();
+    } catch {
+        throw new Error("Invalid server response.");
+    }
+
+}
+
+
+// Handle expired authentication.
+function handleUnauthorized(response) {
+
+    if (response.status === 401) {
+
+        localStorage.removeItem(TOKEN_KEY);
+
+        window.location.href = "login.html";
+
+        return true;
+    }
+
+    return false;
+}
+
+
+/* =====================================================
+   REGISTRATION CHECK
+===================================================== */
+
+async function checkRegistration() {
+
+    try {
+
+        const res = await fetch(
+            `${BASE_URL}/check-driver-status`,
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (handleUnauthorized(res)) {
+            return false;
+        }
+
+        if (!res.ok) {
+            throw new Error("Unable to verify registration.");
+        }
+
+        const data = await readJSON(res);
+
+        if (data.fully_registered) {
+
+            statusBox.className = "status-box status-complete";
+
+            statusBox.textContent = "✔ Fully Registered";
+
+            return true;
+
+        }
+
+        statusBox.className = "status-box status-incomplete";
+
+        statusBox.replaceChildren();
+
+        statusBox.append(
+            document.createTextNode("⚠ Not Fully Registered")
+        );
+
+        statusBox.appendChild(document.createElement("br"));
+
+        const completeLink = createElement(
+            "a",
+            "",
+            "Complete registration"
+        );
+
+        completeLink.href = "continue-form.html";
+
+        statusBox.appendChild(completeLink);
+
+        const partnerLink = createElement(
+            "a",
+            "partner-login-link",
+            "Login as Partner"
+        );
+
+        partnerLink.href = "partner-login.html";
+
+        statusBox.appendChild(partnerLink);
+
+        return false;
+
+    } catch (err) {
+
+        console.error("REGISTRATION CHECK ERROR:", err);
+
+        statusBox.className = "status-box status-incomplete";
+
+        statusBox.replaceChildren();
+
+        statusBox.append(
+            document.createTextNode("⚠ Unable to verify registration")
+        );
+
+        statusBox.appendChild(document.createElement("br"));
+
+        const link = createElement(
+            "a",
+            "",
+            "Click to complete registration"
+        );
+
+        link.href = "continue-form.html";
+
+        statusBox.appendChild(link);
+
+        return false;
 
     }
 
-  });
+}
+
+
+/* =====================================================
+   REQUEST STATUS
+===================================================== */
+
+async function checkRequestStatus() {
+
+    requestBox.replaceChildren(
+        createElement(
+            "div",
+            "status-box",
+            "Loading request status..."
+        )
+    );
+
+    try {
+
+        const res = await fetch(
+            `${BASE_URL}/my-request-status`,
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        console.log("STATUS RESPONSE:", res);
+
+        /* AUTH */
+
+        if (handleUnauthorized(res)) {
+            return;
+        }
+
+        /* SERVER ERROR */
+
+        if (!res.ok) {
+            throw new Error("Server returned " + res.status);
+        }
+
+        /* READ RESPONSE */
+
+        const data = await readJSON(res);
+
+        console.log("STATUS DATA:", data);
+
+        /* NO REQUEST */
+
+        if (!data.success) {
+
+            requestState = null;
+
+            requestBox.replaceChildren(
+                createElement(
+                    "div",
+                    "status-box status-incomplete",
+                    "No active request found"
+                )
+            );
+
+            return;
+        }
+
+        /* CONNECTION CHECK */
+
+        if (!data.connection) {
+            throw new Error("Connection object missing");
+        }
+
+        const connection = data.connection;
+
+        requestState = connection.status;
+
+
+        /* =====================================================
+           REQUEST STATUS LABEL
+        ===================================================== */
+
+        let statusText = "⏳ Pending";
+        let statusClass = "status-pending";
+
+        if (connection.status === "approved") {
+
+            statusText = "✔ Approved";
+            statusClass = "status-accepted";
+
+        }
+
+        if (connection.status === "rejected") {
+
+            statusText = "❌ Rejected";
+            statusClass = "status-rejected";
+
+        }
+
+
+        /* =====================================================
+           CONTRACT CARD
+        ===================================================== */
+
+        const contractCard = createElement("div", "contract-card");
+
+        const contractHeader = createElement("div", "contract-header");
+
+        const statusLabel = createElement(
+            "strong",
+            statusClass,
+            statusText
+        );
+
+        contractHeader.appendChild(statusLabel);
+
+        contractCard.appendChild(contractHeader);
+
+
+        /* CAR IMAGE */
+
+        const imageWrap = createElement(
+            "div",
+            "contract-car-image-wrap"
+        );
+
+        const carImage = createElement(
+            "img",
+            "contract-car-image"
+        );
+
+        carImage.src = safeImageURL(
+            connection.car_image_url,
+            "https://via.placeholder.com/100"
+        );
+
+        carImage.alt = "Car image";
+
+        carImage.onerror = function () {
+            this.onerror = null;
+            this.src = "https://via.placeholder.com/100";
+        };
+
+        imageWrap.appendChild(carImage);
+
+        contractCard.appendChild(imageWrap);
+
+
+        /* CAR DETAILS */
+
+        const carRow = createElement(
+            "div",
+            "contract-info-row"
+        );
+
+        carRow.appendChild(
+            createElement("strong", "", "Car: ")
+        );
+
+        carRow.appendChild(
+            document.createTextNode(
+                `${connection.car_make || ""} ${connection.car_model || ""}`
+            )
+        );
+
+        contractCard.appendChild(carRow);
+
+
+        /* OWNER DETAILS */
+
+        const ownerRow = createElement(
+            "div",
+            "contract-info-row contract-owner-row"
+        );
+
+        ownerRow.appendChild(
+            createElement("strong", "", "Owner: ")
+        );
+
+        ownerRow.appendChild(
+            document.createTextNode(
+                connection.owner_full_name || "N/A"
+            )
+        );
+
+        contractCard.appendChild(ownerRow);
+
+
+        /* OWNER PHONE */
+
+        const phoneRow = createElement(
+            "div",
+            "contract-info-row contract-phone-row"
+        );
+
+        phoneRow.appendChild(
+            createElement("strong", "", "Phone: ")
+        );
+
+        phoneRow.appendChild(
+            document.createTextNode(
+                connection.owner_phone_number || "N/A"
+            )
+        );
+
+        contractCard.appendChild(phoneRow);
+
+
+        /* SEE CONTRACT BUTTON */
+
+        if (connection.contract_status === "active") {
+
+            const seeButton = createElement(
+                "button",
+                "connect-btn see-contract-btn",
+                "See Contract"
+            );
+
+            seeButton.type = "button";
+            seeButton.id = "seeContractBtn";
+
+            contractCard.appendChild(seeButton);
+
+        }
+
+
+        /* =====================================================
+           CONTRACT OVERLAY
+        ===================================================== */
+
+        const overlay = createElement(
+            "div",
+            "contract-overlay"
+        );
+
+        overlay.id = "contractOverlay";
+
+        const modal = createElement(
+            "div",
+            "contract-modal"
+        );
+
+        const modalTitle = createElement(
+            "h3",
+            "contract-modal-title",
+            "Contract Details"
+        );
+
+        modal.appendChild(modalTitle);
+
+
+        /* DAILY AMOUNT */
+
+        const amountParagraph = createElement("p");
+
+        amountParagraph.appendChild(
+            createElement("strong", "", "Daily Amount: ")
+        );
+
+        amountParagraph.appendChild(
+            document.createTextNode(
+                "KES " + (connection.contract_amount || 0)
+            )
+        );
+
+        modal.appendChild(amountParagraph);
+
+
+        /* WORK DAYS */
+
+        const daysParagraph = createElement("p");
+
+        daysParagraph.appendChild(
+            createElement("strong", "", "Work Days: ")
+        );
+
+        daysParagraph.appendChild(
+            document.createTextNode(
+                (connection.work_days || 0) + " days/week"
+            )
+        );
+
+        modal.appendChild(daysParagraph);
+
+
+        /* CONTRACT STATUS */
+
+        const contractStatusParagraph = createElement("p");
+
+        contractStatusParagraph.appendChild(
+            createElement("strong", "", "Status: ")
+        );
+
+        contractStatusParagraph.appendChild(
+            document.createTextNode(
+                connection.contract_status || "inactive"
+            )
+        );
+
+        modal.appendChild(contractStatusParagraph);
+
+
+        /* CANCEL BUTTON */
+
+        const cancelButton = createElement(
+            "button",
+            "small-btn",
+            "Cancel Contract"
+        );
+
+        cancelButton.type = "button";
+        cancelButton.id = "cancelContractBtn";
+
+        modal.appendChild(cancelButton);
+
+
+        /* CLOSE BUTTON */
+
+        const closeButton = createElement(
+            "button",
+            "connect-btn close-overlay-btn",
+            "Close"
+        );
+
+        closeButton.type = "button";
+        closeButton.id = "closeOverlayBtn";
+
+        modal.appendChild(closeButton);
+
+
+        overlay.appendChild(modal);
+
+
+        /* DISPLAY REQUEST */
+
+        requestBox.replaceChildren(
+            contractCard,
+            overlay
+        );
+
+
+        /* =====================================================
+           OVERLAY EVENTS
+        ===================================================== */
+
+        const seeBtn = document.getElementById("seeContractBtn");
+
+        if (seeBtn) {
+
+            seeBtn.addEventListener("click", () => {
+                overlay.classList.add("is-open");
+            });
+
+        }
+
+
+        /* CLOSE CONTRACT */
+
+        closeButton.addEventListener("click", () => {
+
+            overlay.classList.remove("is-open");
+
+        });
+
+
+        /* =====================================================
+           CANCEL CONTRACT
+        ===================================================== */
+
+        cancelButton.addEventListener("click", async () => {
+
+            const confirmed = confirm(
+                "Are you sure you want to cancel this contract?"
+            );
+
+            if (!confirmed) return;
+
+            cancelButton.disabled = true;
+            cancelButton.textContent = "Cancelling...";
+
+            try {
+
+                const cancelRes = await fetch(
+                    `${BASE_URL}/cancel-contract`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+
+                        body: JSON.stringify({
+                            connection_id: connection.id
+                        })
+                    }
+                );
+
+                if (handleUnauthorized(cancelRes)) {
+                    return;
+                }
+
+                const result = await readJSON(cancelRes);
+
+                if (cancelRes.ok) {
+
+                    alert("Contract cancelled");
+
+                    overlay.classList.remove("is-open");
+
+                    await checkRequestStatus();
+
+                    await loadAvailableCars(currentPage);
+
+                } else {
+
+                    alert(result.error || "Failed");
+
+                    cancelButton.disabled = false;
+                    cancelButton.textContent = "Cancel Contract";
+
+                }
+
+            } catch (err) {
+
+                console.error("CANCEL CONTRACT ERROR:", err);
+
+                alert("Network error");
+
+                cancelButton.disabled = false;
+                cancelButton.textContent = "Cancel Contract";
+
+            }
+
+        });
+
+    } catch (err) {
+
+        console.error("REQUEST STATUS ERROR:", err);
+
+        requestBox.replaceChildren(
+            createElement(
+                "div",
+                "status-box status-incomplete",
+                err.message || "Unable to load request status."
+            )
+        );
+
+    }
 
 }
 
-} catch (err) {
 
-console.error("REQUEST STATUS ERROR:", err);
-
-requestBox.innerHTML = `
-  <div class="status-box status-incomplete">
-    ${err.message}
-  </div>
-`;
-
-}
-
-}
-
-/* ================= SEARCH DRIVER ================= */
+/* =====================================================
+   SEARCH DRIVER
+===================================================== */
 
 async function searchDriver() {
 
-const plate = document
-.getElementById("search_plate")
-.value
-.trim();
+    const plateInput = document.getElementById("search_plate");
 
-const msg = document.getElementById("msg");
+    const msg = document.getElementById("msg");
 
-const result = document.getElementById("result");
+    const result = document.getElementById("result");
 
-result.innerHTML = "";
-msg.textContent = "";
+    const plate = plateInput.value.trim();
 
-if (!plate) {
+    result.replaceChildren();
 
-msg.textContent = "Please enter a number plate.";
+    msg.textContent = "";
 
-return;
+    if (!plate) {
+
+        msg.textContent = "Please enter a number plate.";
+
+        return;
+    }
+
+    try {
+
+        const res = await fetch(
+            `${BASE_URL}/search-driver?number_plate=${encodeURIComponent(plate)}`
+        );
+
+        const data = await readJSON(res);
+
+        if (!res.ok || !data.success) {
+
+            msg.textContent = data.error || "Driver not found.";
+
+            return;
+        }
+
+        if (!data.driver) {
+            throw new Error("Driver information missing.");
+        }
+
+        const driver = data.driver;
+
+
+        /* DRIVER CARD */
+
+        const card = createElement("div", "driver-card");
+
+
+        /* PROFILE IMAGE */
+
+        const image = createElement("img");
+
+        image.src = safeImageURL(
+            driver.profile_pic_url,
+            "https://via.placeholder.com/60"
+        );
+
+        image.alt = "Driver profile picture";
+
+        image.onerror = function () {
+            this.onerror = null;
+            this.src = "https://via.placeholder.com/60";
+        };
+
+        card.appendChild(image);
+
+
+        /* DRIVER DETAILS */
+
+        const details = createElement("div");
+
+        details.appendChild(
+            createElement(
+                "strong",
+                "",
+                driver.full_name || "N/A"
+            )
+        );
+
+        details.appendChild(
+            document.createElement("br")
+        );
+
+        details.appendChild(
+            document.createTextNode(
+                driver.number_plate || ""
+            )
+        );
+
+        card.appendChild(details);
+
+        result.appendChild(card);
+
+    } catch (err) {
+
+        console.error("SEARCH DRIVER ERROR:", err);
+
+        msg.textContent = "Network error.";
+
+    }
 
 }
 
-try {
-
-const res = await fetch(
-  `${BASE_URL}/search-driver?number_plate=${encodeURIComponent(plate)}`
-);
-
-const data = await res.json();
-
-if (!data.success) {
-
-  msg.textContent = data.error || "Driver not found.";
-
-  return;
-}
-
-const driver = data.driver;
-
-result.innerHTML = `
-
-  <div class="driver-card">
-
-    <img
-      src="${
-        driver.profile_pic_url ||
-        'https://via.placeholder.com/60'
-      }"
-    >
-
-    <div>
-
-      <strong>
-        ${driver.full_name}
-      </strong>
-
-      <br>
-
-      ${driver.number_plate}
-
-    </div>
-
-  </div>
-
-`;
-
-} catch {
-
-msg.textContent = "Network error.";
-
-}
-
-}
 
 document.getElementById("searchButton")
-?.addEventListener("click", searchDriver);
+    ?.addEventListener("click", searchDriver);
 
-/* ================= MENU ================= */
+
+/* =====================================================
+   MENU
+===================================================== */
 
 const menuToggle = document.getElementById("menuToggle");
 
 const navMenu = document.getElementById("navMenu");
 
-menuToggle.addEventListener("click", () => {
+if (menuToggle && navMenu) {
 
-navMenu.classList.toggle("active");
+    menuToggle.addEventListener("click", () => {
 
-menuToggle.innerHTML =
-navMenu.classList.contains("active")
-? '<i class="fas fa-times"></i>'
-: '<i class="fas fa-bars"></i>';
+        navMenu.classList.toggle("active");
 
-});
+        const isActive = navMenu.classList.contains("active");
 
-/* ================= LOAD CARS ================= */
+        const icon = menuToggle.querySelector("i");
+
+        if (icon) {
+
+            icon.classList.toggle("fa-bars", !isActive);
+
+            icon.classList.toggle("fa-times", isActive);
+
+        }
+
+    });
+
+}
+
+
+/* =====================================================
+   LOAD AVAILABLE CARS
+===================================================== */
 
 async function loadAvailableCars(page = 1) {
 
-carsContainer.innerHTML = "<p>Loading...</p>";
+    carsContainer.replaceChildren(
+        createElement("p", "", "Loading...")
+    );
 
-try {
+    try {
 
-const res = await fetch(
-  `${BASE_URL}/available-cars?page=${page}&limit=${perPage}`
-);
+        const res = await fetch(
+            `${BASE_URL}/available-cars?page=${page}&limit=${perPage}`
+        );
 
-const data = await res.json();
+        if (handleUnauthorized(res)) {
+            return;
+        }
 
-if (!data.success || !data.cars.length) {
+        if (!res.ok) {
+            throw new Error("Unable to load available cars.");
+        }
 
-  carsContainer.innerHTML = "<p>No available cars.</p>";
+        const data = await readJSON(res);
 
-  return;
+        if (!data.success || !Array.isArray(data.cars) || !data.cars.length) {
+
+            currentPage = 1;
+            totalPages = 1;
+
+            carsContainer.replaceChildren(
+                createElement("p", "", "No available cars.")
+            );
+
+            return;
+        }
+
+        currentPage = data.pagination?.page || page;
+
+        totalPages = data.pagination?.total_pages || 1;
+
+        renderPage(data.cars);
+
+    } catch (err) {
+
+        console.error("LOAD CARS ERROR:", err);
+
+        carsContainer.replaceChildren(
+            createElement("p", "", "Failed to load cars.")
+        );
+
+    }
+
 }
 
-currentPage = data.pagination.page;
 
-totalPages = data.pagination.total_pages;
-
-renderPage(data.cars);
-
-} catch {
-
-carsContainer.innerHTML = "<p>Failed to load cars.</p>";
-
-}
-
-}
-
-/* ================= RENDER PAGE ================= */
+/* =====================================================
+   RENDER PAGE
+===================================================== */
 
 function renderPage(cars) {
 
-carsContainer.innerHTML = "";
+    carsContainer.replaceChildren();
 
-cars.forEach(car => {
+    cars.forEach(car => {
 
-const card = createCarCard(car);
+        const card = createCarCard(car);
 
-carsContainer.appendChild(card);
+        carsContainer.appendChild(card);
 
-});
+    });
 
-renderPagination();
+    renderPagination();
 
 }
 
-/* ================= CAR CARD ================= */
+
+/* =====================================================
+   CAR CARD
+===================================================== */
 
 function createCarCard(car) {
 
-const card = document.createElement("div");
+    const card = createElement("div", "car-card");
 
-card.className = "car-card";
 
-/* ================= BUTTON STATE ================= */
+    /* BUTTON STATE */
 
-let btnText = "Send Request";
+    let btnText = "Send Request";
 
-let disabled = false;
+    let disabled = false;
 
-if (requestState === "pending") {
+    if (requestState === "pending") {
 
-btnText = "Pending";
+        btnText = "Pending";
 
-disabled = true;
+        disabled = true;
 
-}
-
-if (requestState === "approved") {
-
-btnText = "Approved";
-
-disabled = true;
-
-}
-
-/* ================= CARD HTML ================= */
-
-card.innerHTML = `
-
-<img
-  src="${
-    car.car_image_url ||
-    'https://via.placeholder.com/60'
-  }"
->
-
-<div class="car-card-details">
-
-  <strong>
-
-    ${car.car_make}
-    ${car.car_model}
-
-  </strong>
-
-  <br>
-
-  ${car.number_plate}
-
-</div>
-
-<button
-  class="connect-btn"
-  ${disabled ? "disabled" : ""}
->
-
-  ${btnText}
-
-</button>
-
-`;
-
-const btn = card.querySelector(".connect-btn");
-
-if (disabled) return card;
-
-/* ================= SEND REQUEST ================= */
-
-btn.addEventListener("click", async () => {
-
-if (!confirm(`Send request for ${car.number_plate}?`)) {
-  return;
-}
-
-const location = prompt("Enter your residential area:");
-
-if (!location || !location.trim()) {
-
-  alert("Location required");
-
-  return;
-}
-
-btn.disabled = true;
-
-btn.textContent = "Sending...";
-
-try {
-
-  alert(
-    "SENDING REQUEST:\n\n" +
-    "Plate: " + car.number_plate +
-    "\n" +
-    "Location: " + location.trim()
-  );
-
-  const res = await fetch(
-    `${BASE_URL}/send-request`,
-    {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": "Bearer " + token
-      },
-
-      body: JSON.stringify({
-        number_plate: car.number_plate,
-        location: location.trim()
-      })
     }
-  );
 
-  const data = await res.json();
+    if (requestState === "approved") {
 
-  alert(
-    "SEND REQUEST RESPONSE:\n\n" +
-    "Status Code: " + res.status +
-    "\n" +
-    "Response: " + JSON.stringify(data)
-  );
+        btnText = "Approved";
 
-  if (res.ok) {
+        disabled = true;
 
-    btn.textContent = "Request Sent";
+    }
 
-    requestState = "pending";
 
-    checkRequestStatus();
+    /* CAR IMAGE */
 
-  } else {
+    const image = createElement("img");
 
-    alert(data.error || "Failed");
+    image.src = safeImageURL(
+        car.car_image_url,
+        "https://via.placeholder.com/60"
+    );
 
-    btn.disabled = false;
+    image.alt = "Car image";
 
-    btn.textContent = "Send Request";
+    image.onerror = function () {
+        this.onerror = null;
+        this.src = "https://via.placeholder.com/60";
+    };
 
-  }
+    card.appendChild(image);
 
-} catch (err) {
 
-  alert(
-    "SEND REQUEST ERROR:\n\n" +
-    "Message: " + err.message
-  );
+    /* CAR DETAILS */
 
-  btn.disabled = false;
+    const details = createElement(
+        "div",
+        "car-card-details"
+    );
 
-  btn.textContent = "Send Request";
+    const carName = createElement(
+        "strong",
+        "",
+        `${car.car_make || ""} ${car.car_model || ""}`
+    );
+
+    details.appendChild(carName);
+
+    details.appendChild(
+        document.createElement("br")
+    );
+
+    details.appendChild(
+        document.createTextNode(
+            car.number_plate || ""
+        )
+    );
+
+    card.appendChild(details);
+
+
+    /* REQUEST BUTTON */
+
+    const btn = createElement(
+        "button",
+        "connect-btn",
+        btnText
+    );
+
+    btn.type = "button";
+
+    btn.disabled = disabled;
+
+    card.appendChild(btn);
+
+    if (disabled) {
+        return card;
+    }
+
+
+    /* =====================================================
+       SEND REQUEST
+    ===================================================== */
+
+    btn.addEventListener("click", async () => {
+
+        if (!confirm(`Send request for ${car.number_plate}?`)) {
+            return;
+        }
+
+        const location = prompt("Enter your residential area:");
+
+        if (!location || !location.trim()) {
+
+            alert("Location required");
+
+            return;
+        }
+
+        btn.disabled = true;
+
+        btn.textContent = "Sending...";
+
+        try {
+
+            alert(
+                "SENDING REQUEST:\n\n" +
+                "Plate: " + car.number_plate +
+                "\n" +
+                "Location: " + location.trim()
+            );
+
+            const res = await fetch(
+                `${BASE_URL}/send-request`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+
+                    body: JSON.stringify({
+                        number_plate: car.number_plate,
+                        location: location.trim()
+                    })
+                }
+            );
+
+            if (handleUnauthorized(res)) {
+                return;
+            }
+
+            const data = await readJSON(res);
+
+            alert(
+                "SEND REQUEST RESPONSE:\n\n" +
+                "Status Code: " + res.status +
+                "\n" +
+                "Response: " + JSON.stringify(data)
+            );
+
+            if (res.ok) {
+
+                btn.textContent = "Request Sent";
+
+                requestState = "pending";
+
+                await checkRequestStatus();
+
+                await loadAvailableCars(currentPage);
+
+            } else {
+
+                alert(data.error || "Failed");
+
+                btn.disabled = false;
+
+                btn.textContent = "Send Request";
+
+            }
+
+        } catch (err) {
+
+            console.error("SEND REQUEST ERROR:", err);
+
+            alert(
+                "SEND REQUEST ERROR:\n\n" +
+                "Message: " + err.message
+            );
+
+            btn.disabled = false;
+
+            btn.textContent = "Send Request";
+
+        }
+
+    });
+
+    return card;
 
 }
 
-});
 
-return card;
-
-}
-
-/* ================= PAGINATION ================= */
+/* =====================================================
+   PAGINATION
+===================================================== */
 
 function renderPagination() {
 
-const nav = document.createElement("div");
+    const nav = createElement("div", "pagination");
 
-nav.className = "pagination";
 
-nav.innerHTML = `
+    /* PREVIOUS BUTTON */
 
-<button
-  class="page-btn"
-  ${currentPage === 1 ? "disabled" : ""}
->
+    const previousButton = createElement("button", "page-btn");
 
-  <i class="fas fa-chevron-left"></i>
+    previousButton.type = "button";
 
-</button>
+    previousButton.disabled = currentPage === 1;
 
-<span class="page-info">
+    const previousIcon = createElement("i", "fas fa-chevron-left");
 
-  Page
-  ${currentPage}
-  of
-  ${totalPages}
+    previousButton.appendChild(previousIcon);
 
-</span>
 
-<button
-  class="page-btn"
-  ${currentPage === totalPages ? "disabled" : ""}
->
+    /* PAGE INFO */
 
-  <i class="fas fa-chevron-right"></i>
+    const pageInfo = createElement(
+        "span",
+        "page-info",
+        `Page ${currentPage} of ${totalPages}`
+    );
 
-</button>
 
-`;
+    /* NEXT BUTTON */
 
-const buttons = nav.querySelectorAll("button");
+    const nextButton = createElement("button", "page-btn");
 
-/* ================= PREVIOUS ================= */
+    nextButton.type = "button";
 
-buttons[0].addEventListener("click", () => {
+    nextButton.disabled = currentPage === totalPages;
 
-if (currentPage > 1) {
-  loadAvailableCars(currentPage - 1);
+    const nextIcon = createElement("i", "fas fa-chevron-right");
+
+    nextButton.appendChild(nextIcon);
+
+
+    /* ADD ELEMENTS */
+
+    nav.appendChild(previousButton);
+
+    nav.appendChild(pageInfo);
+
+    nav.appendChild(nextButton);
+
+
+    /* PREVIOUS EVENT */
+
+    previousButton.addEventListener("click", () => {
+
+        if (currentPage > 1) {
+
+            loadAvailableCars(currentPage - 1);
+
+        }
+
+    });
+
+
+    /* NEXT EVENT */
+
+    nextButton.addEventListener("click", () => {
+
+        if (currentPage < totalPages) {
+
+            loadAvailableCars(currentPage + 1);
+
+        }
+
+    });
+
+
+    carsContainer.appendChild(nav);
+
 }
 
-});
 
-/* ================= NEXT ================= */
-
-buttons[1].addEventListener("click", () => {
-
-if (currentPage < totalPages) {
-  loadAvailableCars(currentPage + 1);
-}
-
-});
-
-carsContainer.appendChild(nav);
-
-}
-
-/* ================= APP START ================= */
+/* =====================================================
+   APP START
+===================================================== */
 
 window.addEventListener("DOMContentLoaded", async () => {
 
-/* ================= REGISTRATION ================= */
+    if (!token) {
+        return;
+    }
 
-await checkRegistration();
+    /* REGISTRATION */
 
-/* ================= REQUEST STATUS ================= */
+    await checkRegistration();
 
-await checkRequestStatus();
 
-/* ================= AVAILABLE CARS ================= */
+    /* REQUEST STATUS */
 
-await loadAvailableCars(1);
+    await checkRequestStatus();
+
+
+    /* AVAILABLE CARS */
+
+    await loadAvailableCars(1);
 
 });
